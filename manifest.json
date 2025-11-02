@@ -1,0 +1,29 @@
+{
+  "name": "📿 عداد الأذكار",
+  "short_name": "الأذكار",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#27ae60",
+  "description": "تطبيق عداد الأذكار والأدعية اليومية بتصميم فهد.",
+  "icons": [
+    {
+      "src": "masbaha1.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "masbaha1.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "masbaha1.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

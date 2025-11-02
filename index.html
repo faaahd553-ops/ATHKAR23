@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📿 عداد الأذكار | تصميم فهد</title>
+  <!-- أيقونة الموقع -->
+  <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/twitter/twemoji/assets/72x72/1f4ff.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#27ae60">
+
+  <style>
+    :root {
+      --main-green: #27ae60;
+      --dark-green: #1e5631;
+      --light-green: #b2f2bb;
+      --light-blue: #a5d8ff;
+      --text: #155724;
+      --count: #1e5631;
+      --button: #27ae60;
+      --button-hover: #2ecc71;
+      --done-bg: #a8ffb5;
+      --done-text: #2c3e50;
+    }
+
+    /* شاشة تحميل التطبيق */
+    #splash {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #b2f2bb, #27ae60);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #155724;
+      font-family: "Cairo", sans-serif;
+      font-size: 1.2rem;
+      text-align: center;
+      z-index: 9999;
+      opacity: 1;
+      transition: opacity 1s ease;
+    }
+
+    #splash img.splash-icon {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 0 10px rgba(0,0,0,0.3));
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    /* ✨ تأثير نبض القلب */
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.15);
+        opacity: 0.9;
+      }
+    }
+
+    #splash.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body {
+      font-family: "Cairo", sans-serif;
+      background: radial-gradient(circle at 30% 20%, #c8f5c1, #93d8f0, #3b5b3a);
+      background-attachment: fixed;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.6s ease;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        background: radial-gradient(circle at center, #a8f0c4, #6fbad8, #1b3d2f);
+      }
+    }
+
+    body.dark {
+      background: radial-gradient(circle at top, #081c15, #0b3627, #062519);
+      color: #e6ffe6;
+    }
+
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 25px;
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      color: var(--dark-green);
+      margin: 0;
+    }
+
+    .menu-btn {
+      background: var(--button);
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .menu-btn:hover {
+      background: var(--button-hover);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.4s ease, opacity 0.4s ease;
+    }
+
+    nav.show {
+      max-height: 400px;
+      opacity: 1;
+      padding: 10px;
+    }
+
+    nav button {
+      border: none;
+      background: linear-gradient(145deg, #2ecc71, #27ae60);
+      color: white;
+      border-radius: 50px;
+      padding: 12px 25px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    nav button:hover {
+      background: linear-gradient(145deg, #3edc85, #2ecc71);
+      transform: translateY(-2px);
+    }
+
+    nav button.active {
+      background: var(--dark-green);
+    }
+
+    #modeBtn {
+      background: linear-gradient(145deg, #155724, #218838);
+    }
+
+    section {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      max-width: 800px;
+      padding: 30px;
+    }
+
+    section.active { display: flex; }
+
+    #count {
+      font-size: 5rem;
+      margin: 25px 0;
+      color: var(--count);
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    select, input {
+      font-size: 1.1rem;
+      padding: 10px 25px;
+      margin: 10px;
+      border-radius: 25px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    button {
+      border-radius: 50px;
+      font-size: 1.1rem;
+      padding: 10px 25px;
+      background: linear-gradient(145deg, #27ae60, #2ecc71);
+      border: none;
+      color: white;
+      cursor: pointer;
+      margin: 5px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(145deg, #2ecc71, #27ae60);
+    }
+
+    /* 🔹 زر تسبيح كبير */
+    #increaseBtn {
+      font-size: 1.8rem;
+      padding: 30px 80px;
+      border-radius: 60px;
+      background: linear-gradient(145deg, #27ae60, #2ecc71);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.1s ease;
+    }
+
+    #increaseBtn:active {
+      transform: scale(0.97);
+    }
+
+    .done {
+      color: var(--done-text);
+      background-color: var(--done-bg);
+      border-radius: 12px;
+      padding: 15px 25px;
+      margin-top: 15px;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    /* بطاقات الأذكار */
+    .zekr-card {
+      background: #fff;
+      color: #155724;
+      border-radius: 12px;
+      padding: 15px 20px;
+      margin: 10px;
+      width: 95%;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      line-height: 1.8;
+    }
+
+    #popup {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      font-size: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+      z-index: 200;
+    }
+    #popup.show { opacity: 1; pointer-events: auto; }
+
+    footer {
+      margin-top: auto;
+      padding: 15px;
+      font-size: 0.9rem;
+      text-align: center;
+      color: #333;
+      opacity: 0.8;
+    }
+
+    footer span {
+      font-weight: bold;
+      color: var(--dark-green);
+    }
+
+    /* زر تثبيت التطبيق */
+    #installBtn {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(145deg, #27ae60, #2ecc71);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 1rem;
+      border-radius: 50px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      cursor: pointer;
+      display: none;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+    }
+
+    #installBtn:hover {
+      transform: translateX(-50%) scale(1.05);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- شاشة تحميل التطبيق -->
+  <div id="splash">
+    <img src="masbaha1.png" alt="مسبحة" class="splash-icon">
+    <h2>📿 جاري تحميل التطبيق...</h2>
+    <p>تطبيق عداد الأذكار | تصميم فهد</p>
+  </div>
+
+  <header>
+    <h1>📿 عداد الأذكار</h1>
+    <button id="menuToggle" class="menu-btn">☰ القائمة</button>
+  </header>
+
+  <nav id="menu">
+    <button class="tab active" data-tab="tasbeeh">📿 المسبحه</button>
+    <button class="tab" data-tab="adhkar">🕊️ الأذكار اليومية</button>
+    <button class="tab" data-tab="duaa">🙏 الأدعية</button>
+    <button class="tab" data-tab="quran">📖 القرآن الكريم</button>
+    <button class="tab" data-tab="installHelp">📲 شرح التثبيت</button>
+    <button class="tab" data-tab="binbaz">🕌 موقع ابن باز</button>
+    <button id="modeBtn">🌙 الوضع الليلي</button>
+  </nav>
+
+  <section id="tasbeeh" class="active">
+    <label>اختر الذكر:</label>
+    <select id="zekr">
+      <option value="سبحان الله">سبحان الله</option>
+      <option value="الحمد لله">الحمد لله</option>
+      <option value="لا إله إلا الله">لا إله إلا الله</option>
+      <option value="الله أكبر">الله أكبر</option>
+    </select>
+    <label>العدد المطلوب:</label>
+    <input type="number" id="limit" value="33" min="1">
+    <div id="count">0</div>
+    <button id="increaseBtn">تسبيح</button>
+    <button id="resetBtn">إعادة التصفير</button>
+    <div id="message" class="done" style="display:none;"></div>
+  </section>
+
+  <!-- 🕊️ قسم الأذكار اليومية -->
+  <section id="adhkar">
+    <h2>🕊️ الأذكار اليومية</h2>
+
+    <h3>☀️ أذكار الصباح</h3>
+    <div class="zekr-card">أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له...</div>
+    <div class="zekr-card">اللهم بك أصبحنا وبك أمسينا، وبك نحيا وبك نموت، وإليك النشور.</div>
+    <div class="zekr-card">رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا.</div>
+
+    <h3>🌙 أذكار المساء</h3>
+    <div class="zekr-card">أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له...</div>
+    <div class="zekr-card">اللهم بك أمسينا وبك أصبحنا، وبك نحيا وبك نموت، وإليك المصير.</div>
+    <div class="zekr-card">اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك فلك الحمد ولك الشكر.</div>
+
+    <h3>🌙 أذكار قبل النوم</h3>
+    <div class="zekr-card">باسمك اللهم أحيا وباسمك أموت.</div>
+    <div class="zekr-card">اللهم قِني عذابك يوم تبعث عبادك.</div>
+    <div class="zekr-card">سبحان الله (33) الحمد لله (33) الله أكبر (34).</div>
+  </section>
+
+  <section id="duaa">
+    <h2>🌿 دعاء اليوم</h2>
+    <div id="duaa-container"></div>
+  </section>
+
+  <section id="quran">
+    <h2>📖 القرآن الكريم</h2>
+    <a href="https://www.mp3quran.net/ar/mushaf" target="_blank">
+      <button>فتح موقع القرآن الكريم</button>
+    </a>
+  </section>
+
+  <section id="installHelp">
+    <h2>📲 شرح إضافة التطبيق للشاشة الرئيسية</h2>
+    <p>✨ يمكنك تثبيت الموقع كتطبيق على هاتفك بكل سهولة:</p>
+    <h3>📱 على أجهزة iPhone:</h3>
+    <p>اضغط على زر <strong>المشاركة</strong> ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.</p>
+    <h3>🤖 على أجهزة Android:</h3>
+    <p>عند ظهور رسالة <strong>تثبيت التطبيق</strong> اضغط عليها أو من القائمة اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.</p>
+    <p>📿 بعدها سيظهر التطبيق مثل أي تطبيق آخر على جهازك.</p>
+  </section>
+
+  <section id="binbaz">
+    <h2>🕌 موقع سماحة الشيخ ابن باز</h2>
+    <a href="https://binbaz.org.sa" target="_blank">
+      <button>فتح موقع ابن باز</button>
+    </a>
+  </section>
+
+  <div id="popup">اكتمل العد المطلوب</div>
+  <footer>💻 تصميم <span>فهد</span></footer>
+  <button id="installBtn">📲 تثبيت التطبيق</button>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabs = document.querySelectorAll(".tab");
+      const sections = document.querySelectorAll("section");
+      const menuToggle = document.getElementById("menuToggle");
+      const menu = document.getElementById("menu");
+      const modeBtn = document.getElementById("modeBtn");
+
+      menuToggle.addEventListener("click", () => {
+        menu.classList.toggle("show");
+      });
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          tabs.forEach(t => t.classList.remove("active"));
+          sections.forEach(s => s.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(tab.dataset.tab).classList.add("active");
+          menu.classList.remove("show");
+        });
+      });
+
+      if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark");
+        modeBtn.innerText = "☀️ الوضع النهاري";
+      }
+      modeBtn.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+        const isDark = document.body.classList.contains("dark");
+        modeBtn.innerText = isDark ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
+        localStorage.setItem("theme", isDark ? "dark" : "light");
+      });
+
+      let count = 0;
+      const countDisplay = document.getElementById("count");
+      const message = document.getElementById("message");
+      const limitInput = document.getElementById("limit");
+      const zekrSelect = document.getElementById("zekr");
+      const increaseBtn = document.getElementById("increaseBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const popup = document.getElementById("popup");
+
+      const saved = JSON.parse(localStorage.getItem("tasbeehData"));
+      if (saved) {
+        count = saved.count;
+        zekrSelect.value = saved.zekr;
+        limitInput.value = saved.limit;
+        countDisplay.innerText = count;
+      }
+
+      function saveData() {
+        localStorage.setItem("tasbeehData", JSON.stringify({
+          count, zekr: zekrSelect.value, limit: limitInput.value
+        }));
+      }
+
+      function increase(e) {
+        e.preventDefault();
+        const limit = parseInt(limitInput.value) || 33;
+        count++;
+        countDisplay
+        countDisplay.innerText = count;
+        if (count >= limit) {
+          message.style.display = "block";
+          message.innerText = `اكتمل الذكر "${zekrSelect.value}" (${limit} مرة)`;
+          popup.classList.add("show");
+          setTimeout(() => popup.classList.remove("show"), 2500);
+        } else {
+          message.style.display = "none";
+        }
+        saveData();
+      }
+
+      function reset(e) {
+        e.preventDefault();
+        count = 0;
+        countDisplay.innerText = count;
+        message.style.display = "none";
+        saveData();
+      }
+
+      increaseBtn.addEventListener("click", increase);
+      resetBtn.addEventListener("click", reset);
+    });
+
+    // 🔹 زر التثبيت (يظهر إذا دعم المتصفح PWA)
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block';
+    });
+
+    // إظهار الزر أثناء التطوير (اختياري)
+    if (location.hostname === 'localhost' || location.protocol === 'file:') {
+      installBtn.style.display = 'block';
+    }
+
+    installBtn.addEventListener('click', async () => {
+      if (isIOS) {
+        alert("📱 لتثبيت التطبيق:\nاضغط زر المشاركة ثم اختر 'إضافة إلى الشاشة الرئيسية'.");
+        installBtn.style.display = 'none';
+        return;
+      }
+
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log(outcome === 'accepted'
+          ? '✅ المستخدم وافق على التثبيت'
+          : '❌ المستخدم رفض التثبيت');
+        installBtn.style.display = 'none';
+        deferredPrompt = null;
+      } else {
+        alert('📲 لتثبيت التطبيق: من قائمة المتصفح اختر "إضافة إلى الشاشة الرئيسية"');
+        installBtn.style.display = 'none';
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBtn.style.display = 'none';
+      console.log('🎉 تم تثبيت التطبيق بنجاح!');
+    });
+  </script>
+
+  <script>
+    // 🔹 دعاء اليوم - عشوائي
+    document.addEventListener("DOMContentLoaded", () => {
+      const duaaContainer = document.getElementById("duaa-container");
+
+      const ad3yah = [
+        "🌿 اللهم اجعل هذا اليوم بركةً في أعمارنا، وراحةً في صدورنا، ورضاً منك يا رب العالمين.",
+        "🤲 اللهم ارزقنا قلبًا سليمًا ولسانًا صادقًا وعملاً متقبلاً.",
+        "🌸 اللهم اغفر لنا ما مضى، وبارك لنا فيما بقي، ووفقنا لما تحب وترضى.",
+        "💫 اللهم اجعلنا من الذاكرين لك، الشاكرين لنعمك، القانتين في طاعتك.",
+        "🕊️ اللهم اجعل القرآن ربيع قلوبنا، ونور صدورنا، وجلاء أحزاننا، وذهاب همومنا.",
+        "☀️ اللهم إني أعوذ بك من الهم والحزن، وأعوذ بك من العجز والكسل.",
+        "🌺 اللهم اجعلني وإياهم من عبادك الذين رضيت عنهم وغفرت ذنوبهم وكتبتهم من أهل الجنة.",
+        "💎 اللهم اجعلنا من الذين إذا أنعمت عليهم شكروا، وإذا ابتليتهم صبروا، وإذا أذنبت لهم غفرت.",
+        "🌼 اللهم ارزقنا من الخير أوفره، ومن الحلال أطيبه، ومن الرحمة أوسعها.",
+        "🌙 اللهم نور بكتابك بصري، واشرح به صدري، واستعمل به جسدي، وطهر به قلبي.",
+        "🕋 اللهم إني أسألك الثبات في الأمر، والعزيمة على الرشد، وأسألك شكر نعمتك وحسن عبادتك.",
+        "🌾 اللهم اجعلنا من المحسنين قولًا وعملًا، ولا تجعل في قلوبنا غلًا للذين آمنوا.",
+        "🌹 اللهم اجعلنا ممن طال عمره وحسن عمله، واغفر لنا ما مضى من ذنوبنا.",
+        "🌤️ اللهم اجعلنا من الذين إذا أحسنوا استبشروا، وإذا أساؤوا استغفروا.",
+        "💐 اللهم اجعل يومنا هذا يوم خيرٍ وبركةٍ، واصرف عنا فيه كل سوءٍ وبلاءٍ.",
+        "🌸 اللهم ارزقنا في هذا اليوم سعادةً لا تزول، ونورًا لا يُطفأ، وبركةً لا تنقطع."
+      ];
+
+      const randomDuaa = ad3yah[Math.floor(Math.random() * ad3yah.length)];
+      duaaContainer.innerHTML = `<p style="font-size:1.3rem;line-height:1.8;color:#155724;">${randomDuaa}</p>`;
+    });
+  </script>
+
+  <script>
+    // شاشة التحميل
+    window.addEventListener("load", () => {
+      const splash = document.getElementById("splash");
+      setTimeout(() => {
+        splash.classList.add("fade-out");
+        setTimeout(() => splash.remove(), 1000);
+      }, 2500);
+    });
+  </script>
+
+</body>
+</html>
